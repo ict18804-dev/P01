@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT Progress Review - State Printing Corporation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #1a5276;
+            --secondary-color: #2980b9;
+            --accent-color: #3498db;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --text-color: #333;
+            --slide-width: 90vw;
+            --slide-height: 90vh;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f5f7fa;
+            color: var(--text-color);
+            overflow: hidden;
+        }
+        
+        .presentation-container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        
+        .slide {
+            width: var(--slide-width);
+            height: var(--slide-height);
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            position: absolute;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: transform 0.5s ease, opacity 0.5s ease;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        .slide.prev {
+            transform: translateX(-100%);
+        }
+        
+        h1, h2, h3, h4 {
+            font-family: 'Montserrat', sans-serif;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h2 {
+            font-size: 2.2rem;
+            font-weight: 600;
+            border-bottom: 3px solid var(--accent-color);
+            padding-bottom: 10px;
+        }
+        
+        h3 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-top: 25px;
+        }
+        
+        h4 {
+            font-size: 1.5rem;
+            font-weight: 500;
+            margin-top: 20px;
+            color: var(--secondary-color);
+        }
+        
+        p {
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+        
+        ul, ol {
+            margin-left: 25px;
+            margin-bottom: 15px;
+        }
+        
+        li {
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        
+        .highlight {
+            background-color: rgba(52, 152, 219, 0.1);
+            border-left: 4px solid var(--accent-color);
+            padding: 15px;
+            margin: 20px 0;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin: 20px 0;
+        }
+        
+        .card {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .card h3 {
+            margin-top: 0;
+            color: var(--secondary-color);
+        }
+        
+        .navigation {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            z-index: 100;
+        }
+        
+        .nav-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            transition: background-color 0.3s ease;
+        }
+        
+        .nav-btn:hover {
+            background-color: var(--secondary-color);
+        }
+        
+        .slide-counter {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background-color: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            z-index: 100;
+        }
+        
+        .welcome-slide {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+        
+        .welcome-slide h1 {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+        
+        .welcome-slide .subtitle {
+            font-size: 1.8rem;
+            color: var(--secondary-color);
+            margin-bottom: 40px;
+        }
+        
+        .welcome-slide .presenter {
+            font-size: 1.3rem;
+            margin-top: 30px;
+        }
+        
+        .welcome-slide .date {
+            font-size: 1.1rem;
+            margin-top: 15px;
+            color: #666;
+        }
+        
+        .icon {
+            color: var(--accent-color);
+            margin-right: 10px;
+        }
+        
+        .tag {
+            display: inline-block;
+            background-color: var(--accent-color);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .progress-item {
+            margin-bottom: 20px;
+            padding-left: 20px;
+            border-left: 2px solid var(--accent-color);
+        }
+        
+        .progress-item h4 {
+            margin-top: 0;
+            color: var(--secondary-color);
+        }
+        
+        .maturity-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        .maturity-table th, .maturity-table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        
+        .maturity-table th {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .maturity-table tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        
+        .maturity-level {
+            font-weight: bold;
+        }
+        
+        .level-1 { color: var(--danger-color); }
+        .level-2 { color: var(--warning-color); }
+        .level-3 { color: var(--accent-color); }
+        .level-4 { color: var(--success-color); }
+        .level-5 { color: #27ae60; }
+        
+        .thank-you-slide {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+        
+        .thank-you-slide h1 {
+            font-size: 3rem;
+            margin-bottom: 30px;
+        }
+        
+        .contact-info {
+            margin-top: 40px;
+            font-size: 1.2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .slide {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            h2 {
+                font-size: 1.8rem;
+            }
+            
+            .welcome-slide h1 {
+                font-size: 2.5rem;
+            }
+            
+            .welcome-slide .subtitle {
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation-container">
+        <!-- Slide 1: Welcome Page -->
+        <div class="slide active welcome-slide">
+            <h1>IT Progress Review Presentation</h1>
+            <div class="subtitle">State Printing Corporation</div>
+            <div class="presenter">Presented by: H.A.K. Anuradha</div>
+            <div class="presenter">Assistant Superintendent – I.T. Division</div>
+            <div class="date">October 3, 2025</div>
+        </div>
+        
+        <!-- Slide 2: Introduction -->
+        <div class="slide">
+            <h2>Introduction</h2>
+            
+            <div class="grid">
+                <div class="card">
+                    <h3><i class="fas fa-user icon"></i>About Me</h3>
+                    <ul>
+                        <li><strong>Name:</strong> H.A.K. Anuradha</li>
+                        <li><strong>Designation:</strong> Assistant Superintendent – I.T. Division</li>
+                        <li><strong>Joined On:</strong> 15th July 2025</li>
+                        <li><strong>Organization:</strong> State Printing Corporation, Sri Lanka</li>
+                    </ul>
+                </div>
+                
+                <div class="card">
+                    <h3><i class="fas fa-sitemap icon"></i>Reporting Structure</h3>
+                    <ul>
+                        <li><strong>Reports to:</strong> Mr. P. Rajakanuma</li>
+                        <li><strong>Position:</strong> Assistant Manager – I.T. Division</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="highlight">
+                <h3><i class="fas fa-laptop-code icon"></i>About I.T. Division</h3>
+                <ul>
+                    <li>Maintains core digital infrastructure (e.g., servers, routers, switches, firewalls)</li>
+                    <li>Ensures system availability and cybersecurity (e.g., antivirus, firewalls, monitoring tools)</li>
+                    <li>Supports all departments in IT-related needs (e.g., troubleshooting email issues, printer setup)</li>
+                    <li>Facilitates digital transformation and modernization (e.g., ERP systems, e-forms, document digitization)</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Slide 3: Current Responsibilities -->
+        <div class="slide">
+            <h2>Current Responsibilities</h2>
+            
+            <div class="highlight">
+                <h3><i class="fas fa-tasks icon"></i>Key Responsibilities</h3>
+                <ul>
+                    <li>Maintaining IT infrastructure (e.g., managing network uptime)</li>
+                    <li>Monitoring system performance, conducting troubleshooting (e.g., diagnosing slow network issues or system errors)</li>
+                    <li>Assisting departments with technical issues (e.g., user unable to login, printer not working)</li>
+                    <li>Coordinating with the Assistant Manager on IT strategies (e.g., planning for system upgrades, assessing risks)</li>
+                    <li>Initiating documentation of system procedures (e.g., steps to configure a new user account or backup process)</li>
+                    <li>Preliminary study of past system failures and digital gaps (e.g., reviewing past incident reports for recurring issues)</li>
+                    <li>Mentioning that Busy Accounting System is currently in use</li>
+                </ul>
+            </div>
+            
+            <div class="card">
+                <h3><i class="fas fa-chart-line icon"></i>Focus Areas</h3>
+                <div>
+                    <span class="tag">Infrastructure</span>
+                    <span class="tag">Support</span>
+                    <span class="tag">Documentation</span>
+                    <span class="tag">Strategic Planning</span>
+                    <span class="tag">System Analysis</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 4: Achievements / Progress -->
+        <div class="slide">
+            <h2>Achievements / Progress</h2>
+            
+            <div class="highlight">
+                <h3><i class="fas fa-trophy icon"></i>Key Milestones</h3>
+                <div class="progress-item">
+                    <h4>Technical Support</h4>
+                    <p>Assisted in software and hardware diagnostics. E.g., Identified RAM issues in a workstation, replaced faulty modules.</p>
+                </div>
+                
+                <div class="progress-item">
+                    <h4>ERP System Analysis</h4>
+                    <p>Conducted initial review of SLT ERP System – Not in current use due to system mismatches and usability issues. E.g., SLT ERP lacked modules to support SPC's specific print order tracking process.</p>
+                </div>
+                
+                <div class="progress-item">
+                    <h4>System Improvement Research</h4>
+                    <p>Studying why SLT ERP failed and identifying improvement areas. E.g., Limited user training, poor data migration, and mismatched process flows.</p>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3><i class="fas fa-graduation-cap icon"></i>Self-Learning Initiatives</h3>
+                <ul>
+                    <li>React, Node.js, Spring Boot</li>
+                    <li>Business Process Re-engineering (BPR Hammer and Champy Model)</li>
+                    <li>Number generation algorithms (random, secrets, numpy.random)</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Slide 5: Observations -->
+        <div class="slide">
+            <h2>Observations</h2>
+            
+            <div class="grid">
+                <div class="card">
+                    <h3><i class="fas fa-exclamation-triangle icon"></i>Identified Gaps</h3>
+                    <ul>
+                        <li>Obsolete hardware and outdated software in multiple units. E.g., Windows 7 machines still in use; pose a security risk.</li>
+                        <li>No centralized helpdesk system – difficult to track support requests. E.g., Requests come through calls or notes; no tracking or prioritization possible.</li>
+                        <li>Poor documentation of IT assets and configurations. E.g., No clear record of IP allocations, printer locations, or license keys.</li>
+                        <li>Inconsistent inter-departmental collaboration due to lack of digital tools. E.g., Sharing files via USB instead of shared drives or Teams.</li>
+                        <li>Resistance to digital adaptation – users prefer manual processes. E.g., Some departments still use hand-written forms despite digital alternatives.</li>
+                    </ul>
+                </div>
+                
+                <div class="card">
+                    <h3><i class="fas fa-shield-alt icon"></i>IT Governance</h3>
+                    <p><em>IT Governance is the way organizations make decisions about IT — to ensure IT supports business strategy, manages risk, and uses resources responsibly.</em></p>
+                    
+                    <p>Lack of IT governance framework – No defined policies on:</p>
+                    <ul>
+                        <li>Data access control (e.g., shared passwords, no access levels defined)</li>
+                        <li>Backup frequency (e.g., ad-hoc backups, no formal schedule or validation)</li>
+                        <li>System monitoring standards (e.g., no alerts for critical failures or downtime)</li>
+                    </ul>
+                    
+                    <div class="highlight">
+                        <p><strong>Need to establish IT policies, risk management practices, and compliance protocols.</strong></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 6: Suggestions for Improved Efficiency -->
+        <div class="slide">
+            <h2>Suggestions for Improved Efficiency</h2>
+            
+            <div class="grid">
+                <div class="card">
+                    <h3><i class="fas fa-server icon"></i>System & Infrastructure</h3>
+                    <ul>
+                        <li>Upgrade outdated PCs, networking equipment, and software licenses. E.g., Replace all PCs below i5 8th gen, install latest Windows OS.</li>
+                        <li>Shift from local to cloud-based storage. E.g., Google Drive or SharePoint for department document collaboration.</li>
+                    </ul>
+                </div>
+                
+                <div class="card">
+                    <h3><i class="fas fa-chalkboard-teacher icon"></i>Training & Support</h3>
+                    <ul>
+                        <li>Enroll staff in LinkedIn Learning or local IT training. E.g., Basic Excel, Email etiquette, Cloud usage.</li>
+                        <li>Conduct awareness sessions on digital security. E.g., How to spot phishing emails, why password security matters.</li>
+                    </ul>
+                </div>
+                
+                <div class="card">
+                    <h3><i class="fas fa-headset icon"></i>Helpdesk & Automation</h3>
+                    <ul>
+                        <li>Introduce ticketing system (e.g., Jira Service Desk, Zendesk). E.g., Every support request gets a ticket, track resolution time, assign priorities.</li>
+                        <li>Automate daily backups & system health reports. E.g., Use Power Automate to email daily server health status.</li>
+                    </ul>
+                </div>
+                
+                <div class="card">
+                    <h3><i class="fas fa-users icon"></i>Collaboration Tools</h3>
+                    <ul>
+                        <li>Recommend Microsoft Teams, Trello, or Slack. E.g., Create channels for inter-department projects, assign tasks, monitor deadlines.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 7: Short-Term Goals -->
+        <div class="slide">
+            <h2>Short-Term Goals</h2>
+            
+            <div class="highlight">
+                <h3><i class="fas fa-bullseye icon"></i>Immediate Priorities</h3>
+                <ul>
+                    <li>Create a full inventory of all I.T. assets. E.g., PC name, specs, user, location, installed software.</li>
+                    <li>Document internal processes (SOPs/checklists). E.g., New employee onboarding checklist (email setup, folder access).</li>
+                    <li>Identify immediate priority upgrades. E.g., Replace 3 critical workstations used in Process department.</li>
+                    <li>Draft basic IT policies. E.g., Password policy: 8+ characters, complexity requirements.</li>
+                    <li>Improve service request tracking via spreadsheets. E.g., Track ticket date, user, issue, time to resolve – until helpdesk system is approved.</li>
+                </ul>
+            </div>
+            
+            <div class="card">
+                <h3><i class="fas fa-calendar-alt icon"></i>Timeline</h3>
+                <p>These goals should be achievable within the next 3-6 months with proper resource allocation and management support.</p>
+            </div>
+        </div>
+        
+        <!-- Slide 8: Long-Term Vision -->
+        <div class="slide">
+            <h2>Long-Term Vision</h2>
+            
+            <div class="highlight">
+                <h3><i class="fas fa-rocket icon"></i>Strategic Direction</h3>
+                <ul>
+                    <li>Transition to a digitally enabled organization</li>
+                    <li>Fully implement cloud-based backups and disaster recovery plan. E.g., Nightly backups to Azure with retention and restore capability.</li>
+                    <li>Upgrade to a secure and modern network infrastructure. E.g., VLAN segmentation, firewall upgrades, VPN for remote access.</li>
+                    <li>Support transformation to a paperless workflow. E.g., Digital document signing, online form submissions.</li>
+                    <li>Propose a new ERP solution with better fit to SPC's workflow. E.g., Evaluate systems like Odoo, Oracle NetSuite, SAP B1.</li>
+                    <li>Establish a governance framework for IT policies, compliance, and cybersecurity. E.g., Annual audits, access logs, DLP (Data Loss Prevention) rules.</li>
+                </ul>
+            </div>
+            
+            <div class="card">
+                <h3><i class="fas fa-hourglass-half icon"></i>Implementation Timeline</h3>
+                <p>These strategic initiatives should be implemented over the next 1-3 years, with proper planning, budget allocation, and stakeholder engagement.</p>
+            </div>
+        </div>
+        
+        <!-- Slide 9: Support Required -->
+        <div class="slide">
+            <h2>Support Required</h2>
+            
+            <div class="grid">
+                <div class="card">
+                    <h3><i class="fas fa-money-bill-wave icon"></i>Budgetary Support</h3>
+                    <ul>
+                        <li>For equipment upgrades, software subscriptions, cloud services, and training. E.g., Estimated budget of LKR XX million for FY 2025-26.</li>
+                        <li>Provide the needed equipment for I.T. department.</li>
+                    </ul>
+                </div>
+                
+                <div class="card">
+                    <h3><i class="fas fa-file-contract icon"></i>Policy Support</h3>
+                    <ul>
+                        <li>Approval for internal policy development and process change. E.g., Approve IT policies to be circulated corporation-wide.</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="highlight">
+                <h3><i class="fas fa-hands-helping icon"></i>Collaborative Support</h3>
+                <p>Successful implementation of the proposed initiatives requires collaboration and support from all departments and management levels. The IT department alone cannot drive digital transformation without organization-wide commitment.</p>
+            </div>
+        </div>
+        
+        <!-- Slide 10: Conclusion -->
+        <div class="slide">
+            <h2>Conclusion</h2>
+            
+            <div class="highlight">
+                <h3><i class="fas fa-check-circle icon"></i>Summary</h3>
+                <ul>
+                    <li>Identified current responsibilities, early achievements, and ongoing challenges</li>
+                    <li>Highlighted critical gaps: outdated systems, poor documentation</li>
+                    <li>Proposed practical short- and long-term solutions for digital transformation</li>
+                    <li>Emphasized need for collaboration, training, and investment in modern tools</li>
+                </ul>
+            </div>
+            
+            <div class="card">
+                <h3><i class="fas fa-shield-alt icon"></i>Importance of Establishing IT Governance</h3>
+                <p>A strong IT governance framework ensures:</p>
+                <ul>
+                    <li>Clear roles and responsibilities</li>
+                    <li>Risk management and compliance</li>
+                    <li>Secure and consistent data practices</li>
+                </ul>
+                <p>Enables accountability, transparency, and alignment with business goals</p>
+            </div>
+            
+            <div class="card">
+                <h3><i class="fas fa-chart-line icon"></i>Understanding IT Maturity</h3>
+                <p>How capable is our IT function in supporting and enabling the organization's success?</p>
+                <ul>
+                    <li>Helps assess where the organization stands today (Reactive, Basic, Managed, Optimized)</li>
+                    <li>Guides realistic planning and prioritization of IT improvements</li>
+                    <li>Assists in building a roadmap for scalable, sustainable digital growth</li>
+                </ul>
+                <p>Based on my initial observations, SPC's IT maturity appears to be at Level 1–2 (Initial to Basic). Our goal should be to progress to Level 3–4.</p>
+            </div>
+            
+            <table class="maturity-table">
+                <tr>
+                    <th>Level</th>
+                    <th>Description</th>
+                    <th>Example</th>
+                </tr>
+                <tr>
+                    <td class="maturity-level level-1">1. Initial (Ad-hoc)</td>
+                    <td>Unstructured, reactive IT practices</td>
+                    <td>No documentation, fixes are done when problems arise</td>
+                </tr>
+                <tr>
+                    <td class="maturity-level level-2">2. Basic</td>
+                    <td>Some processes exist, but inconsistent</td>
+                    <td>Occasional backups, some policies, but not enforced</td>
+                </tr>
+                <tr>
+                    <td class="maturity-level level-3">3. Defined</td>
+                    <td>Formal IT procedures and tools</td>
+                    <td>Documented SOPs, helpdesk system, asset tracking</td>
+                </tr>
+                <tr>
+                    <td class="maturity-level level-4">4. Managed</td>
+                    <td>IT performance is measured and optimized</td>
+                    <td>SLAs in place, security monitoring, KPIs tracked</td>
+                </tr>
+                <tr>
+                    <td class="maturity-level level-5">5. Optimized</td>
+                    <td>IT is a strategic business enabler</td>
+                    <td>Automation, innovation, cloud-first, strong governance</td>
+                </tr>
+            </table>
+        </div>
+        
+        <!-- Slide 11: Thank You -->
+        <div class="slide thank-you-slide">
+            <h1>Thank You</h1>
+            <p style="font-size: 1.5rem; margin-bottom: 30px;">I welcome any questions, suggestions, or feedback.</p>
+            
+            <div class="contact-info">
+                <p><strong>H.A.K. Anuradha</strong></p>
+                <p>Assistant Superintendent – I.T. Division</p>
+                <p>State Printing Corporation</p>
+                <p>Sri Lanka</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="navigation">
+        <button class="nav-btn" id="prevBtn"><i class="fas fa-chevron-left"></i></button>
+        <button class="nav-btn" id="nextBtn"><i class="fas fa-chevron-right"></i></button>
+    </div>
+    
+    <div class="slide-counter">
+        <span id="currentSlide">1</span> / <span id="totalSlides">11</span>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const slides = document.querySelectorAll('.slide');
+            const totalSlides = slides.length;
+            const currentSlideElement = document.getElementById('currentSlide');
+            const totalSlidesElement = document.getElementById('totalSlides');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            
+            let currentSlide = 0;
+            
+            // Set total slides count
+            totalSlidesElement.textContent = totalSlides;
+            
+            // Function to show a specific slide
+            function showSlide(index) {
+                slides.forEach((slide, i) => {
+                    slide.classList.remove('active', 'prev');
+                    if (i === index) {
+                        slide.classList.add('active');
+                    } else if (i < index) {
+                        slide.classList.add('prev');
+                    }
+                });
+                
+                currentSlideElement.textContent = index + 1;
+                
+                // Disable/enable navigation buttons based on current slide
+                prevBtn.disabled = index === 0;
+                nextBtn.disabled = index === totalSlides - 1;
+                
+                // Update button styles based on disabled state
+                if (prevBtn.disabled) {
+                    prevBtn.style.opacity = '0.5';
+                    prevBtn.style.cursor = 'not-allowed';
+                } else {
+                    prevBtn.style.opacity = '1';
+                    prevBtn.style.cursor = 'pointer';
+                }
+                
+                if (nextBtn.disabled) {
+                    nextBtn.style.opacity = '0.5';
+                    nextBtn.style.cursor = 'not-allowed';
+                } else {
+                    nextBtn.style.opacity = '1';
+                    nextBtn.style.cursor = 'pointer';
+                }
+            }
+            
+            // Event listeners for navigation buttons
+            prevBtn.addEventListener('click', () => {
+                if (currentSlide > 0) {
+                    currentSlide--;
+                    showSlide(currentSlide);
+                }
+            });
+            
+            nextBtn.addEventListener('click', () => {
+                if (currentSlide < totalSlides - 1) {
+                    currentSlide++;
+                    showSlide(currentSlide);
+                }
+            });
+            
+            // Keyboard navigation
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowLeft' && currentSlide > 0) {
+                    currentSlide--;
+                    showSlide(currentSlide);
+                } else if (e.key === 'ArrowRight' && currentSlide < totalSlides - 1) {
+                    currentSlide++;
+                    showSlide(currentSlide);
+                }
+            });
+            
+            // Initialize the first slide
+            showSlide(currentSlide);
+        });
+    </script>
+</body>
+</html>
